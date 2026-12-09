@@ -1,0 +1,66 @@
+GitHub 直连助手 v1.0
+========================================
+
+【它解决什么问题】
+国内访问 GitHub 时，DNS 被污染 + 部分域名被按域名阻断，表现为网页转圈、
+clone 卡住、下载 Archive/Release 断流。这个程序不改代理、不装驱动，
+只做一件事：给每个 GitHub 域名实测出当前网络下最快的可用 IP，写进 hosts。
+
+
+【怎么用】
+1. 双击「GitHub直连助手.exe」。首次会弹 UAC 授权框，点“是”——写 hosts 必须管理员权限。
+2. 点「一键加速」，等 10~20 秒。表格里会逐个显示：选定 IP、握手耗时、是否可访问。
+3. 打开浏览器访问 https://github.com 验证效果。
+4. 想恢复原样：点「还原 hosts」，注入的条目会整段删除并刷新 DNS，不留痕迹。
+5. 「连通性自检」随时复查当前状态；「打开备份目录」看历史备份和日志。
+
+
+【为什么说它稳】
+- 候选 IP 来自三路：阿里/腾讯/AdGuard 的 DoH 解析、GitHub 官方 api.github.com/meta
+  公布的地址段、社区长期使用的 IP 池。任一路失效不影响整体。
+- 选线标准不是“TCP 端口通”，而是真的完成 TLS + HTTP 握手才算可用。
+  这一步很关键：很多 IP 端口是通的但 TLS 会被重置，只看端口会选到死线。
+- 每个域名并发实测全部候选，取耗时最短的写进 hosts；没通过实测的域名不写，
+  避免把能用的解析改坏。
+- 所有改动集中在一个标记块里（# >>> GitHub Direct BEGIN >>>），可整段还原；
+  写入前自动备份原文件。
+- 上次选中的 IP 会缓存，下次优先复用，选线更快。
+- 纯本地程序，不改系统代理、不留常驻进程、不开机自启，关窗口即结束。
+
+
+【已知限制（重要）】
+raw.githubusercontent.com 和 gist.github.com 在当前网络下是被“按域名”阻断的：
+TCP 能连上，但 TLS 握手一律被重置，换任何 IP 都无效——这不是程序的 bug，
+hosts 也解决不了。
+
+需要打开 raw 文件链接时，用界面里的「链接转换」：
+把 https://github.com/用户/仓库/blob/分支/路径 或 raw.githubusercontent.com 的链接
+贴进去，一键转成 jsDelivr 加速地址（fastly.jsdelivr.net/gh/...），可直接下载/预览。
+
+浏览仓库、搜索、Issues、克隆代码、下载 Release 附件都不受影响。
+
+
+【数据位置】
+C:\ProgramData\GitHubDirect\
+  hosts_backup_*.txt   每次写入前的 hosts 备份（自动保留最近 10 份）
+  state.json           上次选中的最优 IP
+  run.log              运行日志，出错先看这里
+
+
+【源码】
+源码\github_direct.py   Python 3.12 + tkinter，单文件，约 900 行
+源码\app.ico            图标
+
+重新打包（改了源码后）：
+  pip install pyinstaller
+  pyinstaller --onefile --windowed --name "GitHub直连助手" --icon app.ico ^
+              --add-data "app.ico;." github_direct.py
+
+命令行自检（不开界面，输出选线明细并验证访问）：
+  GitHub直连助手.exe --selftest
+
+
+【安全说明】
+程序只读写这一个文件：C:\Windows\System32\drivers\etc\hosts
+以及自己的数据目录 C:\ProgramData\GitHubDirect\
+不联网上传任何数据，网络请求仅用于 DoH 解析和线路测速。
