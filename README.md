@@ -2,7 +2,11 @@
 
 Windows 下给 GitHub 挑一条当前网络最快的线路并写进 hosts 的小工具。不装驱动、不改系统代理、不留后台进程，随时一键还原。
 
-![界面预览](界面预览.png)
+![界面预览](https://fastly.jsdelivr.net/gh/hhdtq/github-direct@main/%E7%95%8C%E9%9D%A2%E9%A2%84%E8%A7%88.png)
+
+## 下载
+
+最新版本：[Releases · v1.0.0](https://github.com/hhdtq/github-direct/releases/latest)（Windows 单文件 exe，约 11 MB，免安装）
 
 ## 它解决什么问题
 
@@ -56,7 +60,7 @@ github.githubassets.com
 
 ## 使用
 
-1. 双击 `GitHub直连助手.exe`，UAC 弹窗点「是」（写 hosts 必须管理员权限）
+1. 双击 `GitHub直连助手.exe`（或 Release 里的 `GitHubDirect.exe`），UAC 弹窗点「是」（写 hosts 必须管理员权限）
 2. 点「一键加速」，等表格里所有域名出结果
 3. 打开浏览器验证
 4. 想恢复原样：点「还原 hosts」
@@ -66,7 +70,7 @@ github.githubassets.com
 命令行自检（不开界面，输出选线明细）：
 
 ```
-GitHub直连助手.exe --selftest
+GitHubDirect.exe --selftest
 ```
 
 ## 数据位置
